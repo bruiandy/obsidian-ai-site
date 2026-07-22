@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Obsidian 是 AI 时代的个人操作系统：用本地 Markdown 保存资料、项目与长期上下文，20 分钟完成与 AI Agent 的第一次连接。">
+  <title>Obsidian × AI｜AI 时代的个人操作系统</title>
+  <style>
+    :root {
+      --ink: #18212f;
+      --muted: #667085;
+      --paper: #fffdf9;
+      --surface: #ffffff;
+      --line: #e9e4f2;
+      --purple: #7047eb;
+      --purple-dark: #4c2bb7;
+      --purple-soft: #eee9ff;
+      --orange: #f28a45;
+      --orange-soft: #fff0e5;
+      --mint: #24a47e;
+      --mint-soft: #e3f7f0;
+      --blue: #2f80ed;
+      --blue-soft: #eaf3ff;
+      --yellow: #f4c84b;
+      --shadow: 0 22px 70px rgba(62, 38, 115, .12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 3% 6%, rgba(112, 71, 235, .10), transparent 25%),
+        radial-gradient(circle at 96% 18%, rgba(242, 138, 69, .12), transparent 23%),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--purple-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 3px; border-radius: 99px; background: var(--orange); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(42px, 6vw, 76px); line-height: 1.06; letter-spacing: -.045em; margin-bottom: 24px; }
+    h2 { font-size: clamp(32px, 4.5vw, 52px); line-height: 1.12; letter-spacing: -.035em; margin-bottom: 18px; }
+    h3 { line-height: 1.28; }
+    .lead { max-width: 730px; color: var(--muted); font-size: 19px; }
+    .section { padding: 105px 0; }
+    .section-head { margin-bottom: 44px; }
+    .section-head .lead { margin-bottom: 0; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      transition: .25s ease;
+    }
+    nav.scrolled {
+      background: rgba(255, 253, 249, .9);
+      border-bottom: 1px solid rgba(112, 71, 235, .10);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 8px 30px rgba(50, 38, 79, .06);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 850; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+      color: white; background: linear-gradient(145deg, var(--purple), #9d76ff); box-shadow: 0 9px 22px rgba(112,71,235,.3);
+    }
+    .nav-links { display: flex; align-items: center; gap: 27px; font-size: 14px; font-weight: 700; }
+    .nav-links a { text-decoration: none; color: #4b5565; }
+    .nav-links a:hover { color: var(--purple); }
+    .nav-links button { font: inherit; }
+    .nav-cta { padding: 10px 16px; border-radius: 12px; color: white !important; background: var(--purple); }
+    .contact-cta {
+      padding: 9px 15px; border: 1px solid rgba(112,71,235,.28); border-radius: 999px;
+      color: var(--purple-dark); background: rgba(255,255,255,.76); cursor: pointer;
+      transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .contact-cta:hover { color: var(--purple); border-color: rgba(112,71,235,.55); background: var(--purple-soft); transform: translateY(-2px); }
+
+    .hero { padding: 80px 0 70px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; align-items: center; gap: 72px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid #d9cdfc;
+      border-radius: 999px; background: rgba(255,255,255,.72); color: var(--purple-dark); font-size: 13px; font-weight: 800;
+    }
+    .hero h1 { margin-top: 24px; }
+    .gradient-text { background: linear-gradient(110deg, var(--purple) 12%, #a04ac8 52%, var(--orange)); -webkit-background-clip: text; color: transparent; }
+    .hero-copy { max-width: 650px; color: var(--muted); font-size: 19px; margin-bottom: 30px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .btn {
+      min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 20px; border: 0; border-radius: 14px; text-decoration: none; font-weight: 800; cursor: pointer; transition: .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: var(--purple); box-shadow: 0 14px 30px rgba(112,71,235,.25); }
+    .btn-secondary { color: var(--purple-dark); background: white; border: 1px solid #dcd1f7; }
+    .hero-result { display: flex; flex-wrap: wrap; gap: 16px; color: #546071; font-size: 13px; font-weight: 700; }
+    .hero-result span::before { content: "✓"; margin-right: 7px; color: var(--mint); font-weight: 900; }
+
+    .product-visual { position: relative; min-height: 540px; }
+    .glow {
+      position: absolute; inset: 50px 10px 30px; border-radius: 50%;
+      background: linear-gradient(140deg, rgba(112,71,235,.33), rgba(244,200,75,.22), rgba(36,164,126,.20)); filter: blur(35px);
+    }
+    .window {
+      position: absolute; overflow: hidden; border: 1px solid rgba(255,255,255,.8); border-radius: 20px;
+      background: rgba(255,255,255,.94); box-shadow: var(--shadow); backdrop-filter: blur(14px);
+    }
+    .obsidian-window { top: 20px; left: 0; width: 88%; height: 400px; transform: rotate(-2deg); }
+    .agent-window { right: 0; bottom: 0; width: 72%; height: 260px; transform: rotate(2deg); }
+    .window-top { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 15px; border-bottom: 1px solid #eee9f5; background: #faf8fe; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #d7cfe6; }
+    .dot:nth-child(1) { background: #ff8b75; } .dot:nth-child(2) { background: #f7c95f; } .dot:nth-child(3) { background: #65c99a; }
+    .window-title { margin-left: 7px; font-size: 12px; font-weight: 800; color: #766d86; }
+    .obsidian-body { height: calc(100% - 42px); display: grid; grid-template-columns: 155px 1fr; }
+    .file-tree { padding: 18px 13px; background: #f6f2fd; border-right: 1px solid #e6def6; font-size: 12px; color: #655b74; }
+    .tree-title { margin-bottom: 10px; color: #473b58; font-weight: 850; }
+    .file { padding: 5px 7px; border-radius: 7px; }
+    .file.active { color: var(--purple-dark); background: #e3dafa; font-weight: 800; }
+    .note { padding: 27px 31px; }
+    .note h4 { margin: 0 0 14px; font-size: 24px; }
+    .note p { color: #7b7187; font-size: 13px; }
+    .note-card { padding: 13px; border-left: 4px solid var(--orange); border-radius: 0 9px 9px 0; background: var(--orange-soft); color: #7c5439; font-size: 12px; }
+    .agent-body { padding: 16px; font-size: 12px; }
+    .bubble { max-width: 88%; padding: 11px 13px; border-radius: 12px; margin-bottom: 10px; }
+    .bubble.user { margin-left: auto; color: white; background: var(--purple); }
+    .bubble.ai { color: #28584a; background: var(--mint-soft); }
+
+    .proof-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.62); }
+    .proof-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .proof-item { padding: 26px 24px; border-right: 1px solid var(--line); }
+    .proof-item:last-child { border-right: 0; }
+    .proof-num { display: block; color: var(--purple-dark); font-size: 24px; font-weight: 900; }
+    .proof-label { color: var(--muted); font-size: 13px; }
+
+    .outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .outcome-card {
+      min-height: 260px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: .2s ease;
+    }
+    .outcome-card:hover { transform: translateY(-5px); box-shadow: 0 18px 45px rgba(51,37,85,.09); }
+    .outcome-card:nth-child(1) { background: linear-gradient(155deg, white, var(--purple-soft)); }
+    .outcome-card:nth-child(2) { background: linear-gradient(155deg, white, var(--orange-soft)); }
+    .outcome-card:nth-child(3) { background: linear-gradient(155deg, white, var(--mint-soft)); }
+    .card-no { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.75); font-weight: 900; }
+    .outcome-card h3 { margin: 42px 0 10px; font-size: 22px; }
+    .outcome-card p { color: var(--muted); font-size: 15px; }
+
+    .quickstart { background: #211936; color: white; }
+    .quickstart .eyebrow { color: #d4c7ff; }
+    .quickstart .lead { color: #bfb7cf; }
+    .progress-box { margin: 34px 0; padding: 20px; border: 1px solid #493d60; border-radius: 16px; background: #2a2141; }
+    .progress-top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 10px; font-size: 13px; color: #c9c0d8; }
+    .progress-track { height: 10px; overflow: hidden; border-radius: 99px; background: #443858; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9f7cff, #f29b5f, #53cfa5); transition: width .35s ease; }
+    .steps { display: grid; gap: 14px; }
+    .step-card {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 16px; padding: 22px;
+      border: 1px solid #493d60; border-radius: 18px; background: #2a2141;
+    }
+    .step-check { width: 22px; height: 22px; accent-color: #a786ff; cursor: pointer; }
+    .step-card h3 { margin: 0 0 5px; font-size: 18px; }
+    .step-card p { margin: 0; color: #bfb7cf; font-size: 14px; }
+    .time { padding: 5px 9px; border-radius: 99px; color: #e0d8ec; background: #3c3153; font-size: 12px; white-space: nowrap; }
+    .reset-btn { margin-top: 16px; padding: 0; border: 0; color: #bfb7cf; background: transparent; cursor: pointer; text-decoration: underline; }
+
+    .kit-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: 50px; align-items: center; }
+    .kit-panel {
+      padding: 34px; border: 1px solid #eadcff; border-radius: 28px;
+      background: linear-gradient(145deg, #f8f4ff, #fff9ef); box-shadow: var(--shadow);
+    }
+    .folder-label { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-weight: 900; }
+    .folder-tree { display: grid; gap: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .folder-row { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 9px; background: rgba(255,255,255,.7); }
+    .folder-row.highlight { color: var(--purple-dark); border: 1px solid #d6c8fa; background: white; font-weight: 800; }
+    .download-note { margin: 15px 0 0; color: var(--muted); font-size: 12px; }
+    .kit-list { display: grid; gap: 13px; margin: 25px 0 30px; padding: 0; list-style: none; }
+    .kit-list li { display: flex; gap: 10px; color: #515d6d; }
+    .kit-list li::before { content: "✓"; flex: 0 0 auto; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; color: white; background: var(--mint); font-size: 12px; font-weight: 900; }
+
+    .handoff { background: linear-gradient(180deg, #f4efff, #fffdf9); }
+    .handoff-map { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; align-items: center; margin: 42px 0; }
+    .app-card { padding: 28px; border: 1px solid #ddd2f5; border-radius: 22px; background: white; text-align: center; box-shadow: 0 14px 40px rgba(70,44,126,.08); }
+    .app-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 18px; color: white; background: var(--purple); font-size: 25px; font-weight: 900; }
+    .app-card.agent .app-icon { background: var(--mint); }
+    .app-card h3 { margin-bottom: 7px; }
+    .app-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .same-folder { text-align: center; color: var(--purple-dark); font-size: 13px; font-weight: 900; }
+    .same-folder span { display: block; margin-bottom: 8px; font-size: 28px; }
+    .prompt-box { padding: 24px; border-radius: 20px; color: #d9f6ed; background: #173d33; }
+    .prompt-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+    .prompt-top strong { color: white; }
+    .copy-btn { padding: 8px 12px; border: 1px solid #4f796d; border-radius: 9px; color: white; background: #285b4d; cursor: pointer; font-weight: 800; }
+    .prompt-text { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.7; }
+
+    .routes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .route-card { position: relative; padding: 27px; border: 1px solid var(--line); border-radius: 20px; background: white; }
+    .route-card.recommended { border: 2px solid var(--purple); transform: translateY(-7px); box-shadow: var(--shadow); }
+    .route-tag { display: inline-block; margin-bottom: 18px; padding: 5px 9px; border-radius: 99px; color: var(--purple-dark); background: var(--purple-soft); font-size: 11px; font-weight: 900; }
+    .route-card:nth-child(1) .route-tag { color: #315d98; background: var(--blue-soft); }
+    .route-card:nth-child(3) .route-tag { color: #8a562d; background: var(--orange-soft); }
+    .route-card p, .route-card li { color: var(--muted); font-size: 14px; }
+    .route-card ul { padding-left: 18px; }
+
+    .safety-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .safety-item { padding: 21px; border: 1px solid #f0dccd; border-radius: 16px; background: #fff8f1; }
+    .safety-item strong { display: block; margin-bottom: 6px; }
+    .safety-item p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .advanced { background: #f7f4fb; }
+    .advanced-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .advanced-card { padding: 22px; border: 1px solid #e2dced; border-radius: 18px; background: white; }
+    .advanced-card span { color: var(--purple); font-size: 12px; font-weight: 900; }
+    .advanced-card h3 { margin: 18px 0 8px; font-size: 17px; }
+    .advanced-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .advanced-index {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 34px 0 58px;
+    }
+    .advanced-index a {
+      padding: 15px 12px; border: 1px solid #e1d8f1; border-radius: 14px; color: #554866;
+      background: rgba(255,255,255,.8); text-align: center; text-decoration: none; font-size: 13px; font-weight: 850;
+    }
+    .advanced-index a:hover { color: var(--purple-dark); border-color: #bca8ea; transform: translateY(-2px); }
+    .deep-module {
+      margin-top: 24px; padding: 42px; border: 1px solid #e1daec; border-radius: 28px; background: white;
+      box-shadow: 0 16px 45px rgba(55,39,91,.06);
+    }
+    .deep-module + .deep-module { margin-top: 26px; }
+    .module-head { display: flex; align-items: start; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+    .module-head h3 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.02em; }
+    .module-head p { max-width: 680px; margin: 0; color: var(--muted); }
+    .module-no { flex: 0 0 auto; color: #b6a7c8; font-size: 13px; font-weight: 900; letter-spacing: .08em; }
+    .module-illustration {
+      display: block; width: 100%; height: auto; margin: 0 0 30px; border: 1px solid #e6dff0;
+      border-radius: 20px; background: white;
+    }
+    .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .layer-card { min-height: 270px; padding: 24px; border-radius: 20px; }
+    .layer-card.raw { color: #4f3b72; background: var(--purple-soft); }
+    .layer-card.wiki { color: #784d2c; background: var(--orange-soft); }
+    .layer-card.outputs { color: #285c4b; background: var(--mint-soft); }
+    .layer-kicker { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .layer-card h4 { margin: 15px 0 9px; font-size: 25px; }
+    .layer-card p { font-size: 14px; }
+    .layer-card ul { margin: 18px 0 0; padding-left: 18px; font-size: 13px; }
+    .flow-arrow { display: grid; place-items: center; margin: 13px 0; color: var(--purple); font-size: 13px; font-weight: 900; }
+    .folder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .folder-card { padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: #fcfbfe; }
+    .folder-card strong { display: block; margin-bottom: 4px; color: var(--purple-dark); }
+    .folder-card span { color: var(--muted); font-size: 13px; }
+    .callout {
+      display: grid; grid-template-columns: auto 1fr; gap: 15px; margin-top: 24px; padding: 20px;
+      border: 1px solid #f0d4bc; border-radius: 16px; background: #fff8f1;
+    }
+    .callout-icon { font-size: 22px; }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .callout p { margin: 0; color: var(--muted); font-size: 14px; }
+    .mode-grid, .workflow-grid, .health-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .mode-card, .workflow-card, .health-card { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: #fcfbfe; }
+    .mode-card h4, .workflow-card h4, .health-card h4 { margin: 12px 0 8px; font-size: 17px; }
+    .mode-card p, .workflow-card p, .health-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .mode-level { display: inline-block; padding: 4px 8px; border-radius: 99px; color: var(--purple-dark); background: var(--purple-soft); font-size: 10px; font-weight: 900; }
+    .mini-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: notebook; }
+    .mini-step { position: relative; padding: 22px 18px; border: 1px solid var(--line); border-radius: 17px; background: #fcfbfe; }
+    .mini-step::before { counter-increment: notebook; content: counter(notebook); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 18px; border-radius: 10px; color: white; background: var(--purple); font-size: 12px; font-weight: 900; }
+    .mini-step h4 { margin: 0 0 8px; }
+    .mini-step p { margin: 0; color: var(--muted); font-size: 13px; }
+    .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+    .workflow-card { min-height: 210px; }
+    .workflow-card .copy-btn { margin-top: 17px; color: var(--purple-dark); border-color: #d9cff0; background: var(--purple-soft); }
+    .health-grid { margin-bottom: 20px; }
+    .health-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 25px; padding: 20px; border-radius: 16px; background: var(--mint-soft); color: #345e51; font-size: 14px; }
+    .health-list span::before { content: "✓"; margin-right: 8px; color: var(--mint); font-weight: 900; }
+    .source-library { background: #241b38; color: white; }
+    .source-library .lead { color: #bfb7cf; }
+    .source-library .eyebrow { color: #d5c8ff; }
+    .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .video-card { overflow: hidden; border: 1px solid #493d60; border-radius: 18px; color: white; background: #302545; text-decoration: none; transition: .2s ease; }
+    .video-card:hover { transform: translateY(-4px); border-color: #8268b2; }
+    .video-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #1d1728; }
+    .video-body { padding: 17px; }
+    .video-type { color: #b9a6e4; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+    .video-card h3 { min-height: 44px; margin: 8px 0; font-size: 15px; }
+    .video-card p { margin: 0; color: #bfb7cf; font-size: 12px; }
+    .learning-path { margin-top: 24px; padding: 22px; border: 1px solid #4d4162; border-radius: 17px; background: #2b2140; }
+    .learning-path strong { color: #ffd49f; }
+    .learning-path p { margin: 7px 0 0; color: #c5bdd2; font-size: 14px; }
+
+    .faq { max-width: 900px; }
+    details { border-bottom: 1px solid var(--line); }
+    summary { padding: 22px 0; cursor: pointer; font-size: 18px; font-weight: 800; }
+    details p { padding: 0 0 22px; color: var(--muted); }
+
+    .final-cta { padding: 100px 0; }
+    .cta-panel {
+      padding: 64px; border-radius: 32px; color: white; text-align: center;
+      background: linear-gradient(125deg, #4c2bb7, #7047eb 47%, #ad56b8 77%, #f28a45);
+      box-shadow: 0 30px 80px rgba(87,51,175,.26);
+    }
+    .cta-panel p { max-width: 650px; margin: 0 auto 28px; color: #eee8ff; font-size: 18px; }
+    .cta-panel .btn { color: var(--purple-dark); background: white; }
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .cta-panel .contact-btn { color: white; border: 1px solid rgba(255,255,255,.42); background: rgba(255,255,255,.12); }
+    footer { padding: 30px 0 45px; color: var(--muted); border-top: 1px solid var(--line); font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 25px; }
+
+    /* SOFT MOTION SYSTEM — inspired by the reference site's rhythm, using the Obsidian palette */
+    nav { --scroll-progress: 0%; }
+    nav::after {
+      content: ""; position: absolute; left: 0; bottom: -1px; width: var(--scroll-progress); height: 3px;
+      border-radius: 0 99px 99px 0; background: linear-gradient(90deg, var(--purple), #aa78f2, var(--orange));
+      transition: width .08s linear;
+    }
+    .section-head h2 { position: relative; display: inline-block; }
+    .section-head h2::after {
+      content: ""; position: absolute; left: 2%; bottom: -10px; width: 43%; height: 8px;
+      border-top: 3px solid rgba(112,71,235,.38); border-radius: 50%; transform: rotate(-1deg);
+    }
+    .eyebrow { transform: rotate(-1deg); padding: 5px 11px 5px 7px; border-radius: 999px; background: rgba(238,233,255,.72); }
+    .eyebrow::before { height: 4px; transform: rotate(-4deg); }
+
+    .proof-strip { padding: 18px 0 0; border: 0; background: transparent; }
+    .proof-grid {
+      overflow: hidden; border: 1px solid rgba(112,71,235,.10); border-radius: 28px 28px 46px 28px;
+      background: rgba(255,255,255,.82); box-shadow: 0 18px 55px rgba(75,52,122,.08); backdrop-filter: blur(10px);
+    }
+    .proof-item { border-right-style: dashed; }
+
+    .outcome-card, .route-card, .mode-card, .workflow-card, .health-card, .folder-card, .mini-step, .safety-item, .advanced-card {
+      border-color: transparent; box-shadow: 0 12px 34px rgba(65,45,105,.065);
+      transition: transform .34s cubic-bezier(.2,.8,.2,1), box-shadow .34s ease, border-color .34s ease;
+    }
+    .outcome-card, .route-card { border-radius: 28px 28px 46px 28px; }
+    .outcome-card:nth-child(2), .route-card:nth-child(2) { border-radius: 42px 28px 28px 28px; }
+    .outcome-card:nth-child(3), .route-card:nth-child(3) { border-radius: 28px 46px 28px 28px; }
+    .outcome-card:nth-child(1) { transform: rotate(-.55deg); }
+    .outcome-card:nth-child(2) { transform: translateY(12px) rotate(.35deg); }
+    .outcome-card:nth-child(3) { transform: rotate(-.25deg); }
+    .outcome-card:hover, .route-card:hover, .mode-card:hover, .workflow-card:hover, .health-card:hover, .folder-card:hover, .mini-step:hover, .safety-item:hover {
+      transform: translateY(-6px) rotate(0deg); box-shadow: 0 22px 50px rgba(70,47,120,.13); border-color: rgba(112,71,235,.14);
+    }
+    .card-no, .mini-step::before { border-radius: 50% 46% 52% 43%; transform: rotate(-5deg); }
+
+    .quickstart { position: relative; overflow: hidden; border-radius: 0 0 72px 72px; }
+    .quickstart::before, .advanced::before, .source-library::before {
+      content: ""; position: absolute; width: 270px; height: 270px; border: 1px dashed rgba(255,255,255,.13);
+      border-radius: 44% 56% 63% 37% / 45% 42% 58% 55%; pointer-events: none;
+    }
+    .quickstart::before { right: -90px; top: 90px; transform: rotate(16deg); }
+    .progress-box { border-radius: 24px 24px 38px 24px; border-style: dashed; }
+    .step-card {
+      border-color: rgba(255,255,255,.10); border-radius: 24px 24px 38px 24px;
+      transition: transform .28s ease, border-color .28s ease, background .28s ease;
+    }
+    .step-card:nth-child(even) { margin-left: 18px; border-radius: 38px 24px 24px 24px; }
+    .step-card:hover { transform: translateX(7px); border-color: rgba(167,134,255,.48); }
+    .step-card:has(.step-check:checked) { background: #352a50; border-color: #9b7de6; }
+    .step-check { border-radius: 50%; }
+
+    .kit-panel { border: 0; border-radius: 34px 34px 58px 34px; transform: rotate(-.7deg); transition: transform .35s ease, box-shadow .35s ease; }
+    .kit-panel:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 30px 70px rgba(62,38,115,.17); }
+    .folder-row { border-radius: 14px 14px 21px 14px; }
+    .folder-row:nth-child(even) { transform: translateX(8px); }
+    .app-card { border: 0; border-radius: 30px 30px 46px 30px; }
+    .app-card:first-child { transform: rotate(-.8deg); }
+    .app-card.agent { transform: rotate(.8deg); }
+    .prompt-box { border-radius: 28px 28px 42px 28px; box-shadow: 0 18px 42px rgba(23,61,51,.15); }
+    .copy-btn { border-radius: 999px; transition: transform .2s ease, background .2s ease; }
+    .copy-btn:hover { transform: translateY(-2px) rotate(-1deg); }
+
+    .advanced { position: relative; overflow: visible; border-radius: 72px 72px 0 0; background: linear-gradient(180deg, #f4efff 0%, #faf8fd 28%, #f7f4fb 100%); }
+    .advanced::before { left: -100px; top: 160px; border-color: rgba(112,71,235,.14); }
+    .advanced-index { position: sticky; top: 84px; z-index: 12; padding: 10px; border-radius: 999px; background: rgba(255,253,249,.82); backdrop-filter: blur(16px); box-shadow: 0 12px 32px rgba(64,43,103,.09); }
+    .advanced-index a { border: 0; border-radius: 999px; transition: color .24s ease, background .24s ease, transform .24s ease; }
+    .advanced-index a.active { color: white; background: var(--purple); box-shadow: 0 8px 18px rgba(112,71,235,.22); }
+    .deep-module {
+      position: relative; overflow: hidden; border: 0; border-radius: 38px 38px 64px 38px;
+      background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(250,247,255,.94));
+      box-shadow: 0 22px 60px rgba(63,42,104,.085);
+      transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease;
+    }
+    .deep-module:nth-of-type(even) { border-radius: 58px 38px 38px 38px; }
+    .deep-module:hover { transform: translateY(-3px); box-shadow: 0 30px 74px rgba(63,42,104,.12); }
+    .module-no { padding: 5px 10px; border-radius: 999px; background: var(--purple-soft); transform: rotate(2deg); }
+    .module-illustration {
+      border: 0; border-radius: 28px 28px 44px 28px; box-shadow: 0 18px 44px rgba(55,39,91,.10);
+      transform: rotate(-.35deg); transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease;
+    }
+    .deep-module:nth-of-type(even) .module-illustration { transform: rotate(.35deg); border-radius: 42px 28px 28px 28px; }
+    .module-illustration:hover { transform: rotate(0deg) scale(1.008); box-shadow: 0 26px 58px rgba(55,39,91,.15); }
+    .layer-card { border-radius: 28px 28px 42px 28px; }
+    .layer-card:nth-child(2) { transform: translateY(10px); }
+    .callout { border: 0; border-radius: 24px 24px 36px 24px; box-shadow: inset 4px 0 0 rgba(242,138,69,.45); }
+    .health-list { border-radius: 26px 26px 40px 26px; }
+
+    .source-library { position: relative; overflow: hidden; border-radius: 0 0 72px 72px; }
+    .source-library::before { right: -80px; bottom: 90px; }
+    .video-card { border-color: transparent; border-radius: 26px 26px 38px 26px; box-shadow: 0 14px 34px rgba(0,0,0,.13); }
+    .video-card:nth-child(3n+2) { transform: translateY(9px) rotate(.25deg); }
+    .video-card:hover { transform: translateY(-7px) rotate(0deg); box-shadow: 0 22px 46px rgba(0,0,0,.20); }
+    .video-card img { border-radius: 0 0 24px 0; }
+    .learning-path { border-style: dashed; border-radius: 28px 28px 42px 28px; }
+
+    .btn { border-radius: 999px; transition: transform .25s ease, box-shadow .25s ease, background .25s ease; }
+    .btn:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 15px 28px rgba(71,47,120,.16); }
+    details { border-bottom-style: dashed; }
+    summary { transition: color .2s ease, transform .2s ease; }
+    summary:hover { color: var(--purple); transform: translateX(5px); }
+    .cta-panel { border-radius: 44px 44px 70px 44px; transform: rotate(-.35deg); }
+
+    .reveal-soft {
+      opacity: 0; translate: 0 28px; filter: blur(3px);
+      transition: opacity .72s ease, translate .72s cubic-bezier(.2,.8,.2,1), filter .72s ease;
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    .reveal-soft.is-visible { opacity: 1; translate: 0 0; filter: none; }
+    #toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 100; padding: 11px 18px; border-radius: 999px;
+      color: white; background: #2c2142; box-shadow: 0 16px 35px rgba(44,33,66,.25);
+      opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: opacity .28s ease, transform .28s ease;
+      font-size: 13px; font-weight: 750;
+    }
+    #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .obsidian-window { animation: floatObsidian 6s ease-in-out infinite; }
+      .agent-window { animation: floatAgent 6.8s ease-in-out infinite; }
+      @keyframes floatObsidian { 0%,100%{transform:rotate(-2deg) translateY(0)} 50%{transform:rotate(-1.2deg) translateY(-7px)} }
+      @keyframes floatAgent { 0%,100%{transform:rotate(2deg) translateY(0)} 50%{transform:rotate(1.2deg) translateY(6px)} }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal-soft { opacity: 1; translate: 0 0; filter: none; }
+    }
+    @media (max-width: 920px) {
+      .nav-links a:not(.nav-cta), .contact-cta { display: none; }
+      .hero-grid, .kit-grid { grid-template-columns: 1fr; }
+      .product-visual { min-height: 490px; }
+      .outcome-grid, .routes-grid { grid-template-columns: 1fr; }
+      .route-card.recommended { transform: none; }
+      .advanced-index { position: static; border-radius: 26px; }
+      .advanced-grid { grid-template-columns: repeat(2, 1fr); }
+      .advanced-index { grid-template-columns: repeat(2, 1fr); }
+      .arch-grid, .folder-grid, .mode-grid, .health-grid { grid-template-columns: 1fr; }
+      .mini-steps { grid-template-columns: repeat(2, 1fr); }
+      .video-grid { grid-template-columns: repeat(2, 1fr); }
+      .handoff-map { grid-template-columns: 1fr; }
+      .same-folder span { transform: rotate(90deg); }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 24px, 1160px); }
+      .section { padding: 78px 0; }
+      .hero { padding-top: 48px; }
+      .hero-grid { gap: 35px; }
+      .product-visual { min-height: 430px; }
+      .obsidian-window { width: 96%; height: 330px; }
+      .agent-window { width: 88%; height: 220px; }
+      .obsidian-body { grid-template-columns: 115px 1fr; }
+      .file-tree { padding: 13px 8px; }
+      .note { padding: 20px 17px; }
+      .note h4 { font-size: 18px; }
+      .proof-grid { grid-template-columns: repeat(2, 1fr); }
+      .proof-item:nth-child(2) { border-right: 0; }
+      .proof-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .step-card { grid-template-columns: auto 1fr; }
+      .time { grid-column: 2; justify-self: start; }
+      .safety-grid, .advanced-grid { grid-template-columns: 1fr; }
+      .deep-module { padding: 27px 18px; }
+      .quickstart, .advanced, .source-library { border-radius: 0; }
+      .step-card:nth-child(even) { margin-left: 0; }
+      .outcome-card:nth-child(2), .video-card:nth-child(3n+2) { transform: none; }
+      .module-head { flex-direction: column-reverse; gap: 8px; }
+      .mini-steps, .workflow-grid, .health-list, .video-grid { grid-template-columns: 1fr; }
+      .advanced-index { grid-template-columns: 1fr; }
+      .cta-panel { padding: 44px 20px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="brand-mark">O</span><span>Obsidian × AI</span></a>
+      <div class="nav-links">
+        <a href="#start">20 分钟上手</a>
+        <a href="#kit">下载知识库</a>
+        <a href="#connect">连接 Agent</a>
+        <a href="#advanced">高阶系统</a>
+        <a class="nav-cta" href="downloads/Obsidian-AI-Starter-Vault.zip" download>下载 Starter Vault</a>
+        <button class="contact-cta" type="button" data-contact-copy>加我交流</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-badge">✦ Obsidian × AI Agent</div>
+          <h1>Obsidian：<br><span class="gradient-text">AI 时代的个人操作系统</span></h1>
+          <p class="hero-copy">你的资料、项目、偏好和历史决策，以本地 Markdown 文件长期保存。你可以随时阅读和修改，Agent 可以在授权后持续调用这些上下文。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="downloads/Obsidian-AI-Starter-Vault.zip" download>↓ 下载新手知识库</a>
+            <a class="btn btn-secondary" href="#start">20 分钟完成首次连接 →</a>
+          </div>
+          <div class="hero-result">
+            <span>本地 Markdown</span><span>AI 长期上下文</span><span>兼容 Codex / Claude Code</span>
+          </div>
+        </div>
+
+        <div class="product-visual" aria-label="Obsidian 和 Agent 同时读取一个本地知识库文件夹的示意图">
+          <div class="glow"></div>
+          <div class="window obsidian-window">
+            <div class="window-top"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="window-title">Obsidian · Starter Vault</span></div>
+            <div class="obsidian-body">
+              <div class="file-tree">
+                <div class="tree-title">▾ Starter Vault</div>
+                <div class="file active">⌁ 00-开始这里</div>
+                <div class="file">▸ Context</div><div class="file">▸ Inbox</div><div class="file">▸ Projects</div>
+                <div class="file">▾ Knowledge</div><div class="file">　▸ RAW</div><div class="file">　▸ Wiki</div>
+                <div class="file">▸ Outputs</div><div class="file">▸ Daily Notes</div>
+              </div>
+              <div class="note">
+                <h4>从这里开始</h4>
+                <p>Obsidian 和 Agent 共用这个本地文件夹。</p>
+                <div class="note-card">今天只完成一件事：让 Agent 读取示例素材，并生成第一篇带来源的主题笔记。</div>
+              </div>
+            </div>
+          </div>
+          <div class="window agent-window">
+            <div class="window-top"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="window-title">AI Agent</span></div>
+            <div class="agent-body">
+              <div class="bubble user">先以只读方式检查文件结构，再处理 Inbox 里的示例素材。</div>
+              <div class="bubble ai">已读取规则。我会保留原文，在 Wiki 新建主题笔记并更新索引。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="proof-strip">
+      <div class="wrap proof-grid">
+        <div class="proof-item"><span class="proof-num">1 个</span><span class="proof-label">可直接打开的 Vault 副本</span></div>
+        <div class="proof-item"><span class="proof-num">2 份</span><span class="proof-label">Agent 规则文件</span></div>
+        <div class="proof-item"><span class="proof-num">8 类</span><span class="proof-label">基础知识库文件夹</span></div>
+        <div class="proof-item"><span class="proof-num">1 次</span><span class="proof-label">可验证的首次 AI 任务</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">为什么是 Obsidian</span>
+          <h2>让个人资料、工作上下文和 AI<br>进入同一套文件系统</h2>
+          <p class="lead">Obsidian 让本地文件变得可读、可编辑、可连接。Agent 在你授权的范围内读取这些文件，持续积累对你和项目的理解。</p>
+        </div>
+        <div class="outcome-grid">
+          <article class="outcome-card"><span class="card-no">01</span><h3>资料集中在本地</h3><p>网页、字幕、会议记录和个人想法，进入明确的 Inbox 与 RAW 层。</p></article>
+          <article class="outcome-card"><span class="card-no">02</span><h3>AI 获得连续上下文</h3><p>个人背景、项目状态和历史资料保存在 Markdown 文件里，由你控制读取范围。</p></article>
+          <article class="outcome-card"><span class="card-no">03</span><h3>输出沉淀为长期资产</h3><p>报告和草稿进入 Outputs，后续任务可以继续引用、更新和复用。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quickstart" id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">20 分钟跟做</span>
+          <h2>第一次上手，只做这 6 步</h2>
+          <p class="lead">勾选进度会保存在当前浏览器里。先跑通一次，再学习插件、图谱和复杂自动化。</p>
+        </div>
+        <div class="progress-box">
+          <div class="progress-top"><span id="progressText">已完成 0 / 6</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+        <div class="steps">
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="0"><span><h3>下载并安装 Obsidian</h3><p>从 obsidian.md 下载桌面版。手机端先不处理，第一次连接 Agent 建议在电脑完成。</p></span><span class="time">5 分钟</span></label>
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="1"><span><h3>下载并解压 Starter Vault</h3><p>先解压 ZIP，确认得到一个完整的 Starter Vault 文件夹。</p></span><span class="time">1 分钟</span></label>
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="2"><span><h3>把文件夹作为 Vault 打开</h3><p>在 Obsidian 选择“打开本地文件夹作为仓库”，选中整个 Starter Vault 文件夹。</p></span><span class="time">2 分钟</span></label>
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="3"><span><h3>填写最小版“关于我”</h3><p>只填称呼、当前工作、三个关注主题和输出偏好，不需要写完整个人档案。</p></span><span class="time">4 分钟</span></label>
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="4"><span><h3>让 Agent 打开同一个文件夹</h3><p>把 Starter Vault 设为 Agent 的工作目录，与 Obsidian 共用这一套本地文件。</p></span><span class="time">3 分钟</span></label>
+          <label class="step-card"><input class="step-check" type="checkbox" data-step="5"><span><h3>执行第一次知识入库</h3><p>复制本站的首次运行指令，确认 Inbox 原文仍在、Wiki 新增笔记、INDEX 出现链接。</p></span><span class="time">5 分钟</span></label>
+        </div>
+        <button class="reset-btn" id="resetProgress">重置本页进度</button>
+      </div>
+    </section>
+
+    <section class="section" id="kit">
+      <div class="wrap kit-grid">
+        <div class="kit-panel">
+          <div class="folder-label"><span class="brand-mark">O</span> Obsidian-AI-Starter-Vault</div>
+          <div class="folder-tree">
+            <div class="folder-row highlight">⌁ 00-开始这里.md</div>
+            <div class="folder-row">📁 Context　关于我与输出偏好</div>
+            <div class="folder-row">📥 Inbox　临时收集区</div>
+            <div class="folder-row">📁 Projects　进行中的项目</div>
+            <div class="folder-row">📚 Knowledge　RAW + Wiki</div>
+            <div class="folder-row">📤 Outputs　报告与草稿</div>
+            <div class="folder-row">📅 Daily Notes　每日记录</div>
+            <div class="folder-row">🧩 Templates　可复用模板</div>
+            <div class="folder-row highlight">⚙ AGENTS.md + CLAUDE.md</div>
+          </div>
+          <p class="download-note">ZIP 内不包含第三方视频附件、私人信息或在线账号配置。</p>
+        </div>
+        <div>
+          <span class="eyebrow">可直接下载</span>
+          <h2>下载一个已经搭好的<br>Obsidian 知识库副本</h2>
+          <p class="lead">它已经包含文件夹、中文模板、示例素材、首次测试任务和安全规则。解压后直接作为 Vault 打开。</p>
+          <ul class="kit-list">
+            <li>Codex 类 Agent 自动读取的 `AGENTS.md`</li>
+            <li>Claude Code 自动读取的 `CLAUDE.md`</li>
+            <li>保留原始资料、分离 Wiki 与 Outputs 的基础规则</li>
+            <li>首次运行可立即验证，不需要自己寻找练习资料</li>
+            <li>知识库健康检查的只读版与确认处理版提示词</li>
+          </ul>
+          <a class="btn btn-primary" href="downloads/Obsidian-AI-Starter-Vault.zip" download>↓ 下载 Starter Vault ZIP</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section handoff" id="connect">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">连接 Agent</span>
+          <h2>没有“导入”这一步，<br>两边打开同一个文件夹</h2>
+          <p class="lead">Obsidian 用来查看和编辑，Agent 用来读取、整理和生成。两边共用同一套本地文件，内容始终保持一致。</p>
+        </div>
+        <div class="handoff-map">
+          <div class="app-card"><div class="app-icon">O</div><h3>Obsidian</h3><p>你用来查看、编辑、链接笔记</p></div>
+          <div class="same-folder"><span>↔</span>同一个本地文件夹</div>
+          <div class="app-card agent"><div class="app-icon">AI</div><h3>Agent</h3><p>按规则读取、整理、生成文件</p></div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top"><strong>第一次运行，复制这段指令</strong><button class="copy-btn" data-copy="firstPrompt">复制指令</button></div>
+          <p class="prompt-text" id="firstPrompt">请先阅读这个知识库根目录下与你对应的规则文件。本轮先以只读方式检查文件夹结构，列出你能看到的内容。确认后，处理 Inbox/示例素材.md：保留原文，在 Knowledge/Wiki/ 生成一篇带来源说明的主题笔记，并更新 Knowledge/Wiki/INDEX.md。完成后列出读取、新增和修改的文件。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="routes">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">只选一条路线</span>
+          <h2>你不需要同时安装所有 AI 工具</h2>
+          <p class="lead">先根据你能接受的操作复杂度选一个入口。跑通以后再升级。</p>
+        </div>
+        <div class="routes-grid">
+          <article class="route-card"><span class="route-tag">零技术</span><h3>Obsidian + 手动上传</h3><p>从 Vault 里挑选少量 Markdown 文件上传给常用 AI。</p><ul><li>优点：没有配置</li><li>限制：每次要手动选择文件</li></ul></article>
+          <article class="route-card recommended"><span class="route-tag">本站推荐</span><h3>Obsidian + 本地 Agent</h3><p>让 Codex、Claude Code 等 Agent 直接在 Vault 文件夹中工作。</p><ul><li>优点：能持续读写和维护</li><li>注意：先限制删除和批量修改</li></ul></article>
+          <article class="route-card"><span class="route-tag">专题研究</span><h3>NotebookLM + Obsidian</h3><p>NotebookLM 分析一组来源，Obsidian 保存筛选后的长期知识。</p><ul><li>优点：来源问答清晰</li><li>限制：两边需要人工衔接</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="safety">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">开始前必须知道</span><h2>四条安全边界</h2></div>
+        <div class="safety-grid">
+          <div class="safety-item"><strong>同步与备份分开处理</strong><p>大规模整理前复制整个 Vault，避免错误修改被同步到所有设备。</p></div>
+          <div class="safety-item"><strong>先读后写</strong><p>第一次先让 Agent 列出可见文件；确认无误后，再允许它新增文件。</p></div>
+          <div class="safety-item"><strong>RAW 默认不动</strong><p>原始资料不覆盖、不改写、不删除，整理结果放入 Wiki 或 Outputs。</p></div>
+          <div class="safety-item"><strong>敏感资料单独处理</strong><p>账号密码、财务、客户隐私和身份证件，应排除在在线 AI 的默认读取范围之外。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section advanced" id="advanced">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">完整进阶系统</span>
+          <h2>跑通第一次任务后，<br>再把 Vault 升级成长期知识系统</h2>
+          <p class="lead">这里恢复原初稿的高阶内容，并把它们从概念介绍改成可以直接采用的结构、工作流和提示词。</p>
+        </div>
+
+        <div class="advanced-index" aria-label="高阶内容目录">
+          <a href="#architecture">三层知识架构</a>
+          <a href="#agent-modes">Agent 工作模式</a>
+          <a href="#notebook-workflow">NotebookLM 工作流</a>
+          <a href="#daily-workflows">日常使用场景</a>
+          <a href="#health-check">健康检查</a>
+        </div>
+
+        <article class="deep-module" id="architecture">
+          <div class="module-head">
+            <div><h3>RAW / Wiki / Outputs 三层知识架构</h3><p>原始资料、整理后的知识和面向任务的生成结果分开存放。这样既能追溯来源，又不会让每次 AI 输出直接污染知识库。</p></div>
+            <span class="module-no">ADVANCED 01</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-01-three-layer-architecture.png" alt="RAW、Wiki、Outputs 三层 Obsidian 知识架构手绘说明图">
+          <div class="arch-grid">
+            <div class="layer-card raw"><span class="layer-kicker">真相层</span><h4>📥 RAW</h4><p>保存文章、字幕、PDF、会议记录等完整原始资料。</p><ul><li>保留原文</li><li>记录作者、链接与日期</li><li>默认不改写、不删除</li></ul></div>
+            <div class="layer-card wiki"><span class="layer-kicker">知识层</span><h4>🧠 Wiki</h4><p>Agent 根据 RAW 整理出的主题笔记和交叉链接。</p><ul><li>每条结论说明来源</li><li>标记分歧与待核验问题</li><li>用 INDEX 统一导航</li></ul></div>
+            <div class="layer-card outputs"><span class="layer-kicker">工作层</span><h4>📤 Outputs</h4><p>围绕具体问题产生的报告、方案、分析和草稿。</p><ul><li>允许快速迭代</li><li>按日期和任务命名</li><li>成熟内容再沉淀进 Wiki</li></ul></div>
+          </div>
+          <div class="flow-arrow">RAW 提供证据　→　Wiki 形成知识　→　Outputs 解决问题</div>
+          <div class="folder-grid">
+            <div class="folder-card"><strong>Context</strong><span>关于你、业务、风格和长期偏好</span></div>
+            <div class="folder-card"><strong>Inbox</strong><span>当天快速收集、尚未判断去向的内容</span></div>
+            <div class="folder-card"><strong>Projects</strong><span>有明确目标、交付物和截止时间的任务</span></div>
+            <div class="folder-card"><strong>Daily Notes</strong><span>每天发生了什么、做了什么决定</span></div>
+            <div class="folder-card"><strong>Templates</strong><span>重复使用的项目、素材和主题笔记模板</span></div>
+            <div class="folder-card"><strong>attachments</strong><span>图片、音频和其他非 Markdown 附件</span></div>
+          </div>
+          <div class="callout"><span class="callout-icon">⚠️</span><div><strong>最容易犯的错误：导入时只留下 AI 摘要</strong><p>摘要会丢掉细节。如果原文被摘要替代，后续无法检查结论来自哪里。正确做法是保留 RAW，再把摘要或主题知识写入 Wiki。</p></div></div>
+        </article>
+
+        <article class="deep-module" id="agent-modes">
+          <div class="module-head">
+            <div><h3>三种 Agent 工作模式</h3><p>Markdown 解决文件格式问题，本地访问仍需要用户授权。根据工具能力选择对应模式。</p></div>
+            <span class="module-no">ADVANCED 02</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-02-agent-collaboration.png" alt="Obsidian 与 Agent 共用本地 Vault 并控制权限的手绘说明图">
+          <div class="mode-grid">
+            <div class="mode-card"><span class="mode-level">简单</span><h4>挑选文件上传</h4><p>适合一次性问答。手动选择 Context 和当前任务资料上传，不让 AI 接触整个 Vault。</p></div>
+            <div class="mode-card"><span class="mode-level">推荐</span><h4>本地文件夹协作</h4><p>Codex、Claude Code 等 Agent 直接打开 Vault，按照 AGENTS.md 或 CLAUDE.md 读取和写入。</p></div>
+            <div class="mode-card"><span class="mode-level">自动化</span><h4>定期维护任务</h4><p>在确认安全边界后，让 Agent 定期检查 Inbox、孤立笔记、项目状态和知识缺口。</p></div>
+          </div>
+          <div class="prompt-box" style="margin-top:20px;">
+            <div class="prompt-top"><strong>纠错后同步更新 Agent 规则</strong><button class="copy-btn" data-copy="rulePrompt">复制指令</button></div>
+            <p class="prompt-text" id="rulePrompt">你刚才的处理方式不符合我的要求。请先暂停执行，说明错误对应哪条规则缺失或表达不清，再提出对 AGENTS.md 或 CLAUDE.md 的最小修改建议。得到我确认后更新规则，并重新执行本次任务。</p>
+          </div>
+          <div class="callout"><span class="callout-icon">🧭</span><div><strong>规则、个人资料、项目状态分开保存</strong><p>AGENTS.md / CLAUDE.md 写工作规则；Context 保存个人背景；Projects 记录当前任务。清晰分层方便长期维护。</p></div></div>
+        </article>
+
+        <article class="deep-module" id="notebook-workflow">
+          <div class="module-head">
+            <div><h3>NotebookLM + Obsidian 资料加工工作流</h3><p>NotebookLM 负责围绕一组来源做问答和比较；Obsidian 负责长期保存你判断后真正值得留下的知识。</p></div>
+            <span class="module-no">ADVANCED 03</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-03-notebooklm-workflow.png" alt="NotebookLM 分析来源并将内容沉淀到 Obsidian 的四步手绘工作流">
+          <div class="mini-steps">
+            <div class="mini-step"><h4>一个主题一个笔记本</h4><p>例如“AI 内容研究”或“泰国电商”，每个主题保持独立的来源范围。</p></div>
+            <div class="mini-step"><h4>导入可信来源</h4><p>加入视频、PDF、网页和文字材料；保留来源名称，方便后续回查。</p></div>
+            <div class="mini-step"><h4>先找共识，再找分歧</h4><p>先问共同结论，再追问来源之间在哪些问题上不一致以及各自证据。</p></div>
+            <div class="mini-step"><h4>只沉淀经过判断的内容</h4><p>原始材料进 RAW；确认有长期价值的主题进入 Wiki；一次性报告进 Outputs。</p></div>
+          </div>
+          <div class="prompt-box" style="margin-top:20px;">
+            <div class="prompt-top"><strong>NotebookLM 研究完成后，交给 Agent 整理</strong><button class="copy-btn" data-copy="notebookPrompt">复制指令</button></div>
+            <p class="prompt-text" id="notebookPrompt">我把本次 NotebookLM 研究的来源和问答结果放进了 Inbox。请先区分原始来源、NotebookLM 生成内容和我的个人判断。原始来源复制到 Knowledge/RAW；生成内容只作为待核验材料；我的确认结论整理进 Knowledge/Wiki。所有主题笔记必须列出来源和仍有分歧的问题。</p>
+          </div>
+          <div class="callout"><span class="callout-icon">📌</span><div><strong>NotebookLM 负责资料加工，Obsidian 负责长期沉淀</strong><p>筛选后的结论进入 Wiki，原始来源进入 RAW，一次性分析进入 Outputs。全量导入会直接复制现有混乱。</p></div></div>
+        </article>
+
+        <article class="deep-module" id="daily-workflows">
+          <div class="module-head">
+            <div><h3>四个真正能每天使用的场景</h3><p>每个场景都对应 Starter Vault 中的具体文件夹，并提供可以直接复制的指令。</p></div>
+            <span class="module-no">ADVANCED 04</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-04-daily-workflow.png" alt="使用 Obsidian 规划、收集、创作和复盘的一日手绘流程图">
+          <div class="workflow-grid">
+            <div class="workflow-card"><span>☀️</span><h4>早晨：生成今日重点</h4><p id="morningPrompt">读取最近 3 天的 Daily Notes 和所有进行中的 Projects。给我今天最重要的 3 件事，说明判断依据，并指出今天应暂缓的事项。本轮保持只读。</p><button class="copy-btn" data-copy="morningPrompt">复制提示词</button></div>
+            <div class="workflow-card"><span>🌙</span><h4>晚上：沉淀当天记录</h4><p id="eveningPrompt">根据我接下来提供的口述，整理今天完成的事项、重要决定、未完成问题和明天第一步。先给我预览，确认后再写入 Daily Notes，内容严格以我的口述为准。</p><button class="copy-btn" data-copy="eveningPrompt">复制提示词</button></div>
+            <div class="workflow-card"><span>✍️</span><h4>创作：调用个人上下文</h4><p id="writingPrompt">先读取 Context 中的表达偏好，再读取与本主题有关的 Wiki 和 RAW。列出可用事实、我的历史判断和证据缺口，然后起草内容。待核验信息保持明确标记。</p><button class="copy-btn" data-copy="writingPrompt">复制提示词</button></div>
+            <div class="workflow-card"><span>🔍</span><h4>复盘：发现重复模式</h4><p id="patternPrompt">只读分析最近 30 天的 Daily Notes、Projects 和 Outputs，找出反复出现的阻塞、重复决策和未执行承诺。每个结论引用具体文件，分析范围限定在行为和记录。</p><button class="copy-btn" data-copy="patternPrompt">复制提示词</button></div>
+          </div>
+        </article>
+
+        <article class="deep-module" id="health-check">
+          <div class="module-head">
+            <div><h3>知识库健康检查机制</h3><p>知识库的价值取决于来源、结构和更新质量。每月检查链接、冲突、孤立内容和项目状态，先生成报告，再决定修改范围。</p></div>
+            <span class="module-no">ADVANCED 05</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-05-health-check.png" alt="检查 Inbox、来源、链接、冲突、项目和 Outputs 的知识库健康检查手绘图">
+          <div class="health-grid">
+            <div class="health-card"><span>📅</span><h4>每月轻检查</h4><p>处理 Inbox 积压、失效链接、无来源结论和没有下一步的项目。</p></div>
+            <div class="health-card"><span>🧩</span><h4>季度深检查</h4><p>检查跨主题冲突、重复 Wiki、过时规则以及是否需要拆分新知识库。</p></div>
+            <div class="health-card"><span>🛑</span><h4>修改需要确认</h4><p>批量改名、移动、合并和删除必须由用户批准，RAW 原始资料默认不删除。</p></div>
+          </div>
+          <div class="health-list"><span>Inbox 长期未处理资料</span><span>Wiki 中没有来源的结论</span><span>失效或指向错误的内部链接</span><span>互相矛盾但没有标记的观点</span><span>没有下一步动作的项目</span><span>值得沉淀进 Wiki 的 Outputs</span></div>
+          <div class="prompt-box" style="margin-top:20px;">
+            <div class="prompt-top"><strong>先运行只读健康检查</strong><button class="copy-btn" data-copy="healthPrompt">复制指令</button></div>
+            <p class="prompt-text" id="healthPrompt">请以只读方式检查这个知识库。检查 Inbox 积压、Wiki 来源说明、内部链接、内容冲突、Projects 下一步动作，以及 Outputs 中值得沉淀的内容。输出“问题、证据文件、建议动作、是否需要我确认”四列报告。本轮修改权限关闭，所有文件操作等待我确认。</p>
+          </div>
+          <div class="callout"><span class="callout-icon">🎁</span><div><strong>下载包已加入健康检查模板</strong><p>在 `Templates/知识库健康检查提示词.md` 中同时提供只读检查版和用户确认后的处理版。</p></div></div>
+        </article>
+
+        <article class="deep-module" id="multi-kb">
+          <div class="module-head">
+            <div><h3>什么时候需要拆成多个知识库</h3><p>初期使用一个 Vault。资料权限、主题边界或工作规则出现明显差异后，再拆分独立知识库。</p></div>
+            <span class="module-no">ADVANCED 06</span>
+          </div>
+          <img class="module-illustration" src="assets/images/advanced-06-multi-kb.png" alt="根据权限、规则和主题边界拆分多个 Obsidian 知识库的手绘说明图">
+          <div class="folder-grid">
+            <div class="folder-card"><strong>工作知识库</strong><span>客户、项目、会议和业务规则；权限最严格。</span></div>
+            <div class="folder-card"><strong>内容知识库</strong><span>选题、素材、案例、表达偏好和已发布内容。</span></div>
+            <div class="folder-card"><strong>专题研究库</strong><span>围绕一个长期主题积累 RAW、Wiki 和研究输出。</span></div>
+          </div>
+          <div class="callout"><span class="callout-icon">✋</span><div><strong>文件变多时先优化导航</strong><p>文件夹和 INDEX 能解决多数检索问题。权限、规则或主题边界发生冲突时，拆分可以降低复杂度。</p></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section source-library" id="videos">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">11 份原始视频</span><h2>按学习任务选择，<br>不需要从头全部看完</h2><p class="lead">网站内容来自当前文件夹中的 11 份字幕。视频用于继续深入，Starter Vault 用于立即实践。</p></div>
+        <div class="video-grid">
+          <a class="video-card" href="https://youtube.com/watch?v=uVTzzV53oQo" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/uVTzzV53oQo/hqdefault.jpg" alt="Obsidian 新手完整教程视频封面"><div class="video-body"><span class="video-type">新手安装</span><h3>Obsidian Full Tutorial for Beginners 2026</h3><p>界面、安装、设置和基本操作。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=TyFLg7XwrA0" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/TyFLg7XwrA0/hqdefault.jpg" alt="五分钟搭建 AI Second Brain 视频封面"><div class="video-body"><span class="video-type">首次搭建</span><h3>I Built an AI Second Brain Using Obsidian + Claude</h3><p>快速建库与 Web Clipper 实操。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=ib74sLgjIBM" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/ib74sLgjIBM/hqdefault.jpg" alt="自我改进知识库视频封面"><div class="video-body"><span class="video-type">知识架构</span><h3>Build A Claude Knowledge Base That Self-Improves!</h3><p>RAW / Wiki / Outputs 三层系统。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=sboNwYmH3AY" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/sboNwYmH3AY/hqdefault.jpg" alt="Karpathy Claude Code 知识库视频封面"><div class="video-body"><span class="video-type">原理</span><h3>Andrej Karpathy Just 10x'd Everyone's Claude Code</h3><p>为什么结构化知识库能降低检索负担。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=sRjh5dM4cko" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/sRjh5dM4cko/hqdefault.jpg" alt="NotebookLM 和 Obsidian 视频封面"><div class="video-body"><span class="video-type">研究工作流</span><h3>NotebookLM + Obsidian Changed How I Retain Information</h3><p>资料分析与长期沉淀的分工。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=NVUCQ-pzBn4" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/NVUCQ-pzBn4/hqdefault.jpg" alt="Obsidian 和 Claude Code 德语教程封面"><div class="video-body"><span class="video-type">完整搭建</span><h3>Obsidian + Claude Code: So baust du dein zweites Gehirn</h3><p>文件结构、Claudian 与日常使用。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=4l8MXYUqGaA" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/4l8MXYUqGaA/hqdefault.jpg" alt="Ultimate AI Second Brain 视频封面"><div class="video-body"><span class="video-type">战略与项目</span><h3>How To Build The ULTIMATE AI Second Brain</h3><p>战略层与项目执行层的两层结构。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=6MBq1paspVU" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/6MBq1paspVU/hqdefault.jpg" alt="Obsidian Claude Code 管理生活视频封面"><div class="video-body"><span class="video-type">深度使用</span><h3>How I Use Obsidian + Claude Code to Run My Life</h3><p>长期记忆、反思和思维工具。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=8QQ_INxAhRs" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/8QQ_INxAhRs/hqdefault.jpg" alt="Ultimate Second Brain 系统视频封面"><div class="video-body"><span class="video-type">系统构建</span><h3>I Turned Claude Into the Ultimate Second Brain</h3><p>Context、Connections、Capabilities、Cadence。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=kU3qYQ7ACMA" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/kU3qYQ7ACMA/hqdefault.jpg" alt="Claude Code NotebookLM Obsidian 工作流封面"><div class="video-body"><span class="video-type">自动化研究</span><h3>Claude Code + NotebookLM + Obsidian = GOD MODE</h3><p>把研究流程沉淀为可重复 Skill。</p></div></a>
+          <a class="video-card" href="https://youtube.com/watch?v=Q0HTefP9DFU" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/Q0HTefP9DFU/hqdefault.jpg" alt="Obsidian Hermes Agent 视频封面"><div class="video-body"><span class="video-type">远程自动化</span><h3>Obsidian Just 10x'd Everyone's Hermes Agent</h3><p>VPS、远程同步和持续运行，技术门槛最高。</p></div></a>
+        </div>
+        <div class="learning-path"><strong>推荐顺序</strong><p>完全新手：安装教程 → 五分钟首次搭建 → NotebookLM 工作流。已经跑通：三层知识架构 → 德语完整搭建 → 两层战略与项目。技术进阶：Skill 自动化 → Hermes / VPS。</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap faq">
+        <div class="section-head"><span class="eyebrow">常见问题</span><h2>第一次使用容易卡住的地方</h2></div>
+        <details><summary>下载后为什么不能直接在 Obsidian 里看到？</summary><p>先解压 ZIP，然后在 Obsidian 的 Vault 选择页中点击“打开本地文件夹作为仓库”，选中完整的 `Obsidian-AI-Starter-Vault` 文件夹。</p></details>
+        <details><summary>所有 AI 都能自动读取这个文件夹吗？</summary><p>读取方式取决于工具权限。普通聊天工具需要手动上传文件；本地 Agent 可以在获得授权后直接读取文件夹。</p></details>
+        <details><summary>为什么同时有 AGENTS.md 和 CLAUDE.md？</summary><p>不同 Agent 自动读取的规则文件名不同。两份文件当前使用同一套安全规则，避免用户第一次使用时还要自己改名和配置。</p></details>
+        <details><summary>我可以直接把自己的全部资料放进去吗？</summary><p>不建议。先用示例素材跑通流程，再逐批放入非敏感资料。重要 Vault 在让 Agent 批量整理前应先备份。</p></details>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="wrap cta-panel">
+        <h2>用 Starter Vault 完成第一次连接</h2>
+        <p>先下载副本、跑通第一次任务。等你知道这个系统如何工作，再把它改成自己的知识库。</p>
+        <div class="cta-actions">
+          <a class="btn" href="downloads/Obsidian-AI-Starter-Vault.zip" download>下载 Obsidian AI Starter Vault</a>
+          <button class="btn contact-btn" type="button" data-contact-copy>加我交流</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner"><span>Obsidian × AI 中文新手指南 · V2 原型</span><span>本页面可离线打开；下载包不包含第三方视频附件。</span></div>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const nav = document.getElementById('nav');
+    const checks = [...document.querySelectorAll('.step-check')];
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressPercent = document.getElementById('progressPercent');
+    const storageKey = 'obsidian-ai-guide-progress-v2';
+
+    function updateScrollState() {
+      nav.classList.toggle('scrolled', scrollY > 12);
+      const total = document.documentElement.scrollHeight - innerHeight;
+      const percent = total > 0 ? Math.min(100, Math.max(0, scrollY / total * 100)) : 0;
+      nav.style.setProperty('--scroll-progress', percent + '%');
+    }
+    addEventListener('scroll', updateScrollState, { passive: true });
+    addEventListener('resize', updateScrollState, { passive: true });
+    updateScrollState();
+
+    const revealTargets = document.querySelectorAll('.section-head, .outcome-card, .step-card, .kit-panel, .kit-grid > div:last-child, .handoff-map, .prompt-box, .route-card, .safety-item, .deep-module, .video-card, .faq details, .cta-panel');
+    revealTargets.forEach((element, index) => {
+      element.classList.add('reveal-soft');
+      element.style.setProperty('--reveal-delay', Math.min(index % 4, 3) * 70 + 'ms');
+    });
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .08, rootMargin: '0px 0px -7% 0px' });
+      revealTargets.forEach(element => revealObserver.observe(element));
+    } else {
+      revealTargets.forEach(element => element.classList.add('is-visible'));
+    }
+
+    const advancedLinks = [...document.querySelectorAll('.advanced-index a')];
+    const advancedModules = [...document.querySelectorAll('.deep-module[id]')];
+    if ('IntersectionObserver' in window && advancedLinks.length) {
+      const moduleObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          advancedLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
+        });
+      }, { rootMargin: '-32% 0px -56% 0px', threshold: 0 });
+      advancedModules.forEach(module => moduleObserver.observe(module));
+    }
+
+    function loadProgress() {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      checks.forEach((box, i) => box.checked = Boolean(saved[i]));
+      updateProgress();
+    }
+    function updateProgress() {
+      const done = checks.filter(box => box.checked).length;
+      const percent = Math.round(done / checks.length * 100);
+      progressBar.style.width = percent + '%';
+      progressText.textContent = `已完成 ${done} / ${checks.length}`;
+      progressPercent.textContent = percent + '%';
+      localStorage.setItem(storageKey, JSON.stringify(checks.map(box => box.checked)));
+    }
+    checks.forEach(box => box.addEventListener('change', updateProgress));
+    document.getElementById('resetProgress').addEventListener('click', () => { checks.forEach(box => box.checked = false); updateProgress(); });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('on'), 1800);
+    }
+    async function copyPlainText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        return copied;
+      }
+    }
+    document.querySelectorAll('[data-contact-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const copied = await copyPlainText('BingRui134');
+        const original = button.textContent;
+        button.textContent = copied ? '已复制' : '复制失败';
+        showToast(copied ? '联系方式已复制' : '请手动复制：BingRui134');
+        setTimeout(() => button.textContent = original, 1600);
+      });
+    });
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const text = document.getElementById(button.dataset.copy).innerText;
+        const copied = await copyPlainText(text);
+        if (copied) {
+          const original = button.textContent;
+          button.textContent = '已复制';
+          showToast('提示词已复制');
+          setTimeout(() => button.textContent = original, 1600);
+        } else {
+          button.textContent = '请手动复制';
+          showToast('当前浏览器未开放自动复制');
+        }
+      });
+    });
+    loadProgress();
+  </script>
+</body>
+</html>
